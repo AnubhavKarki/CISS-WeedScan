@@ -317,49 +317,298 @@
 9. Range of image counts, and corresponding species along with visualisation
 """
 
-import csv
+# import csv
+# import os
+# import matplotlib.pyplot as plt
+
+# input_csv  = "images_below_400.csv"
+# output_csv = "image_count_ranges.csv"
+
+# # Buckets
+# ranges = {
+#     "1-100": 0,
+#     "100-250": 0,
+#     "250-350": 0,
+#     "350+": 0
+# }
+
+# with open(input_csv, "r", encoding="utf-8") as f:
+#     reader = csv.DictReader(f)
+#     for row in reader:
+#         count = int(row["Total_image_count"])
+#         if 1 <= count < 100:
+#             ranges["1-100"] += 1
+#         elif 100 <= count < 250:
+#             ranges["100-250"] += 1
+#         elif 250 <= count < 350:
+#             ranges["250-350"] += 1
+#         else:
+#             ranges["350+"] += 1
+
+# # Write range CSV
+# with open(output_csv, "w", newline="", encoding="utf-8") as f:
+#     writer = csv.writer(f)
+#     writer.writerow(["range", "species_count"])
+#     for r, c in ranges.items():
+#         writer.writerow([r, c])
+
+# # Plot (matplotlib)
+# plt.figure()
+# plt.bar(ranges.keys(), ranges.values())
+# plt.xlabel("Image Count Range")
+# plt.ylabel("Number of Species")
+# plt.title("Species Distribution (Images < 400)")
+# plt.tight_layout()
+# plt.show()
+
+# print("Range CSV written to:", os.path.abspath(output_csv))
+# print("Summary:", ranges)
+
+"""
+10. Get total image count for all species
+"""
+
+# import csv
+
+# input_csv = "total_image_count_plantnet_and_drive.csv"
+
+# total_images = 0
+
+# with open(input_csv, "r", encoding="utf-8") as f:
+#     reader = csv.DictReader(f)
+#     for row in reader:
+#         total_images += int(row["Total_image_count"])
+
+# print(f"Total images across all species: {total_images}")
+
+"""
+11. Only copy species from source to destination if the image set for that species is not already available. 
+"""
+
+# import os
+# import csv
+# import shutil
+
+# # PATHS
+# source_dir = r"F:\\"
+# dest_dir   = r"D:\MoreImageSet"
+# csv_path   = r"D:\anub_scripts\destination_species_validation.csv"
+
+# # Load species already owned (from CSV)
+# existing_species = set()
+# with open(csv_path, "r", encoding="utf-8") as f:
+#     reader = csv.DictReader(f)
+#     for row in reader:
+#         existing_species.add(row["Species_name"])
+
+# os.makedirs(dest_dir, exist_ok=True)
+
+# copied = 0
+# skipped = 0
+
+# # Iterate through source species folders
+# for species in os.listdir(source_dir):
+#     species_path = os.path.join(source_dir, species)
+
+#     if not os.path.isdir(species_path):
+#         continue
+
+#     # Skip if species already exists in CSV
+#     if species in existing_species:
+#         skipped += 1
+#         continue
+
+#     dest_path = os.path.join(dest_dir, species)
+
+#     # Copy entire species folder
+#     # shutil.copytree(species_path, dest_path)
+#     copied += 1
+
+# print("=== Copy summary ===")
+# print(f"Copied species folders : {copied}")
+# print(f"Skipped (already owned): {skipped}")
+# print(f"Destination            : {dest_dir}")
+
+"""
+12. Get a validation check to verify (11)
+"""
+# import os
+# import csv
+
+# # PATHS
+# dest_dir = r"F:\\"
+# original_csv = r"D:\anub_scripts\species_image_counts.csv"
+# output_csv = r"D:\anub_scripts\destination_species_validation.csv"
+
+# # Load original species list
+# original_species = set()
+# with open(original_csv, "r", encoding="utf-8") as f:
+#     reader = csv.DictReader(f)
+#     for row in reader:
+#         original_species.add(row["Species_name"])
+
+# rows = []
+# new_species = 0
+# existing_species = 0
+
+# # Scan destination directory
+# for species in os.listdir(dest_dir):
+#     species_path = os.path.join(dest_dir, species)
+
+#     if not os.path.isdir(species_path):
+#         continue
+
+#     image_count = sum(
+#         1 for f in os.listdir(species_path)
+#         if os.path.isfile(os.path.join(species_path, f))
+#     )
+
+#     present = species in original_species
+#     if present:
+#         existing_species += 1
+#     else:
+#         new_species += 1
+
+#     rows.append([
+#         species,
+#         image_count,
+#         "YES" if present else "NO"
+#     ])
+
+# # Write validation CSV
+# with open(output_csv, "w", newline="", encoding="utf-8") as f:
+#     writer = csv.writer(f)
+#     writer.writerow([
+#         "Species_name",
+#         "Image_count",
+#         "Present_in_original_csv"
+#     ])
+#     writer.writerows(rows)
+
+# print("=== Validation summary ===")
+# print(f"Total species in destination : {existing_species + new_species}")
+# print(f"Present in original CSV      : {existing_species}")
+# print(f"New species (to be added)    : {new_species}")
+# print(f"CSV written to               : {output_csv}")
+
+"""
+13. Remove weird folders:
+"""
+# import csv
+# import os
+
+# input_csv  = r"D:\anub_scripts\destination_species_validation.csv"
+# output_csv = r"D:\anub_scripts\destination_species_validation_cleaned.csv"
+
+# removed_rows = []
+# kept_rows = []
+
+# with open(input_csv, "r", encoding="utf-8") as f:
+#     reader = csv.DictReader(f)
+#     fieldnames = reader.fieldnames
+
+#     for row in reader:
+#         species = row["Species_name"]
+#         if species.startswith(".") or species.startswith("$"):
+#             removed_rows.append(species)
+#         else:
+#             kept_rows.append(row)
+
+# # Write cleaned CSV
+# with open(output_csv, "w", newline="", encoding="utf-8") as f:
+#     writer = csv.DictWriter(f, fieldnames=fieldnames)
+#     writer.writeheader()
+#     writer.writerows(kept_rows)
+
+# # Print removed species
+# print("=== Removed species (invalid names) ===")
+# for s in removed_rows:
+#     print(s)
+
+# print("\n=== Cleanup summary ===")
+# print(f"Removed rows : {len(removed_rows)}")
+# print(f"Kept rows    : {len(kept_rows)}")
+# print(f"Clean CSV    : {os.path.abspath(output_csv)}")
+
+"""
+14. Get species with less than 10 images
+"""
+# import csv
+# import os
+
+# input_csv  = r"D:\anub_scripts\destination_species_validation.csv"
+# output_csv = r"D:\anub_scripts\species_below_10_images.csv"
+
+# fieldnames = [
+#     "Species_name",
+#     "Image_count",
+#     "Present_in_original_csv"
+# ]
+
+# rows = []
+
+# with open(input_csv, "r", encoding="utf-8") as f:
+#     reader = csv.DictReader(f)
+#     for row in reader:
+#         if int(row["Image_count"]) < 10:
+#             clean_row = {k: row[k] for k in fieldnames}
+#             rows.append(clean_row)
+
+# with open(output_csv, "w", newline="", encoding="utf-8") as f:
+#     writer = csv.DictWriter(f, fieldnames=fieldnames)
+#     writer.writeheader()
+#     writer.writerows(rows)
+
+# print(f"Species with <10 images : {len(rows)}")
+# print(f"CSV written to          : {os.path.abspath(output_csv)}")
+
+"""
+15. Copy images:
+"""
+
 import os
-import matplotlib.pyplot as plt
+import csv
+import shutil
 
-input_csv  = "images_below_400.csv"
-output_csv = "image_count_ranges.csv"
+# PATHS
+source_dir = r"F:\\"
+dest_dir   = r"D:\MoreImageSet"
+csv_path   = r"D:\anub_scripts\destination_species_validation.csv"
 
-# Buckets
-ranges = {
-    "1-100": 0,
-    "100-250": 0,
-    "250-350": 0,
-    "350+": 0
-}
-
-with open(input_csv, "r", encoding="utf-8") as f:
+# Load species to copy (Present_in_original_csv = "NO")
+species_to_copy = []
+with open(csv_path, "r", encoding="utf-8") as f:
     reader = csv.DictReader(f)
     for row in reader:
-        count = int(row["Total_image_count"])
-        if 1 <= count < 100:
-            ranges["1-100"] += 1
-        elif 100 <= count < 250:
-            ranges["100-250"] += 1
-        elif 250 <= count < 350:
-            ranges["250-350"] += 1
-        else:
-            ranges["350+"] += 1
+        if row["Present_in_original_csv"].strip().upper() == "NO":
+            species_to_copy.append(row["Species_name"])
 
-# Write range CSV
-with open(output_csv, "w", newline="", encoding="utf-8") as f:
-    writer = csv.writer(f)
-    writer.writerow(["range", "species_count"])
-    for r, c in ranges.items():
-        writer.writerow([r, c])
+print(f"Total species to copy: {len(species_to_copy)}")
 
-# Plot (matplotlib)
-plt.figure()
-plt.bar(ranges.keys(), ranges.values())
-plt.xlabel("Image Count Range")
-plt.ylabel("Number of Species")
-plt.title("Species Distribution (Images < 400)")
-plt.tight_layout()
-plt.show()
+os.makedirs(dest_dir, exist_ok=True)
 
-print("Range CSV written to:", os.path.abspath(output_csv))
-print("Summary:", ranges)
+copied = 0
+skipped = 0
+
+# Iterate through source species folders
+for species in os.listdir(source_dir):
+    species_path = os.path.join(source_dir, species)
+
+    if not os.path.isdir(species_path):
+        continue
+
+    if species not in species_to_copy:
+        skipped += 1
+        continue
+
+    dest_path = os.path.join(dest_dir, species)
+
+    # Copy entire species folder
+    shutil.copytree(species_path, dest_path)
+    copied += 1
+    print(f"Copied: {species}")
+
+print("=== Copy summary ===")
+print(f"Copied species folders : {copied}")
+print(f"Skipped (not in CSV)   : {skipped}")
+print(f"Destination            : {dest_dir}")
